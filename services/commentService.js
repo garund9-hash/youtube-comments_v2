@@ -3,6 +3,17 @@
 const { CommentsDisabledError, VideoNotFoundError, NoCommentsError } = require('../errors');
 
 /**
+ * Extracts the plain text from a YouTube comment thread item.
+ * Navigates the nested snippet structure returned by the YouTube Data API v3.
+ *
+ * @param {object} item - A commentThread resource from the YouTube API
+ * @returns {string} The comment's display text
+ */
+function extractCommentText(item) {
+  return item.snippet.topLevelComment.snippet.textDisplay;
+}
+
+/**
  * Factory that creates a comment service bound to a YouTube API client.
  * Accepting the client via injection makes this unit-testable.
  *
@@ -16,10 +27,10 @@ function createCommentService(youtubeClient) {
      * @param {string} videoId
      * @returns {Promise<string[]>} Array of comment text strings
      */
-    async fetch(videoId) {
-      let response;
+    async fetchComments(videoId) {
+      let ytResponse;
       try {
-        response = await youtubeClient.commentThreads.list({
+        ytResponse = await youtubeClient.commentThreads.list({
           part: ['snippet'],
           videoId,
           maxResults: 100,
@@ -32,9 +43,7 @@ function createCommentService(youtubeClient) {
         throw err;
       }
 
-      const comments = response.data.items.map(
-        item => item.snippet.topLevelComment.snippet.textDisplay
-      );
+      const comments = ytResponse.data.items.map(extractCommentText);
 
       if (comments.length === 0) throw new NoCommentsError();
 

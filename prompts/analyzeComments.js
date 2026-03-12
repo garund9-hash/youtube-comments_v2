@@ -8,7 +8,7 @@
  * @returns {string} Prompt string ready to send to the AI model
  */
 function buildAnalyzePrompt(comments) {
-  const commentsText = comments.join('\n- ');
+  const commentsText = '- ' + comments.join('\n- ');
   return `You are a helpful assistant analyzing YouTube comments.
 Below are some comments from a YouTube video:
 

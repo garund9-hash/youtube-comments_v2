@@ -31,19 +31,19 @@ app.post('/api/analyze', async (req, res) => {
     const { videoId } = req.body;
     validateVideoId(videoId);
 
-    const cached = cacheService.get(videoId);
-    if (cached) {
+    const cachedResult = cacheService.get(videoId);
+    if (cachedResult) {
       console.log(`Serving from cache for video: ${videoId}`);
-      return res.json({ success: true, data: cached, cached: true });
+      return res.json({ success: true, data: cachedResult, cached: true });
     }
 
-    const comments = await commentService.fetch(videoId);
+    const comments = await commentService.fetchComments(videoId);
     const analysis = await analysisService.analyze(comments);
 
-    const responseData = { commentsCount: comments.length, analysis };
-    cacheService.set(videoId, responseData);
+    const analysisPayload = { commentsCount: comments.length, analysis };
+    cacheService.set(videoId, analysisPayload);
 
-    res.json({ success: true, data: responseData });
+    res.json({ success: true, data: analysisPayload });
   } catch (err) {
     console.error('Error analyzing comments:', err.message);
     const statusCode = err instanceof AppError ? err.statusCode : 500;

@@ -17,13 +17,13 @@ class OpenAIAnalyzer {
    * @param {string} [model='gpt-4o']
    */
   constructor(openaiClient, model = 'gpt-4o') {
-    this.client = openaiClient;
+    this.openai = openaiClient;
     this.model = model;
   }
 
   async analyze(comments) {
     const prompt = buildAnalyzePrompt(comments);
-    const completion = await this.client.chat.completions.create({
+    const completion = await this.openai.chat.completions.create({
       model: this.model,
       messages: [{ role: 'user', content: prompt }],
       response_format: { type: 'json_object' },
