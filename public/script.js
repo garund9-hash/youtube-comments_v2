@@ -9,7 +9,7 @@ Chart.defaults.plugins.tooltip.bodyFont.family = "'Outfit', sans-serif";
 Chart.defaults.plugins.tooltip.padding = 12;
 Chart.defaults.plugins.tooltip.cornerRadius = 8;
 
-document.getElementById('analyzeBtn').addEventListener('click', async () => {
+async function handleAnalyze() {
     const urlInput = document.getElementById('videoUrl').value.trim();
     if (!urlInput) {
         showError("Please enter a valid YouTube URL to begin analysis.");
@@ -22,7 +22,6 @@ document.getElementById('analyzeBtn').addEventListener('click', async () => {
         return;
     }
 
-    // Reset UI
     hideError();
     hideResults();
     showLoader();
@@ -30,9 +29,7 @@ document.getElementById('analyzeBtn').addEventListener('click', async () => {
     try {
         const response = await fetch('/api/analyze', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ videoId })
         });
 
@@ -48,7 +45,9 @@ document.getElementById('analyzeBtn').addEventListener('click', async () => {
     } finally {
         hideLoader();
     }
-});
+}
+
+document.getElementById('analyzeBtn').addEventListener('click', handleAnalyze);
 
 function extractVideoID(url) {
     const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
