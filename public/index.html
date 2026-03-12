@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Insights API</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Distinctive fonts: Playfair Display for headings, Outfit for clean geometric UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,900;1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="background-mesh">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="container fade-in">
+        <header>
+            <div class="header-top">
+                <div class="badge">AI Powered Analysis</div>
+                <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon hidden">🌙</span>
+                </button>
+            </div>
+            <h1>Visualize <span class="highlight-text">Audience Voice</span></h1>
+            <p>Paste a YouTube URL below to instantly distill thousands of comments into actionable sentiments and key conversational topics.</p>
+        </header>
+
+        <section class="search-module slide-up">
+            <div class="input-wrapper">
+                <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+            </div>
+            <button id="analyzeBtn" class="primary-btn">Analyze Comments<span class="arrow">→</span></button>
+        </section>
+
+        <div id="loader" class="hidden">
+            <div class="fancy-spinner">
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="dot"></div>
+            </div>
+            <p id="loaderText">Decoding audience discourse...</p>
+        </div>
+
+        <div id="errorMsg" class="hidden error-banner"></div>
+
+        <main id="resultsPanel" class="hidden dashboard-grid">
+            <div class="card summary-card stagger-1">
+                <div class="card-header">
+                    <h2>Executive Summary</h2>
+                </div>
+                <div class="card-body">
+                    <p id="aiSummary" class="editorial-text"></p>
+                </div>
+            </div>
+
+            <div class="card chart-card stagger-2">
+                <div class="card-header">
+                    <h2>Sentiment Pulse</h2>
+                </div>
+                <div class="card-body chart-wrapper">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card topics-card stagger-3">
+                <div class="card-header">
+                    <h2>Dominant Topics</h2>
+                </div>
+                <div class="card-body">
+                    <ul id="topicsList" class="topic-grid"></ul>
+                </div>
+            </div>
+
+            <div class="card voices-card stagger-4">
+                <div class="card-header">
+                    <h2>Audience Voices</h2>
+                </div>
+                <div class="card-body">
+                    <ul id="voicesList" class="voices-list"></ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
