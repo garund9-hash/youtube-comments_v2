@@ -126,12 +126,26 @@ function renderVoices(voices) {
 
     voices.forEach(voice => {
         const li = document.createElement('li');
-        li.className = `voice-item ${voice.sentiment.toLowerCase()}`;
-        li.innerHTML = `
-            <span class="sentiment-indicator"></span>
-            <p class="voice-text">"${voice.text}"</p>
-            <div class="voice-meta">Sentiment: ${voice.sentiment}</div>
-        `;
+        // Whitelist sentiment class to prevent class injection
+        const sentimentClass = ['positive', 'neutral', 'negative'].includes(voice.sentiment.toLowerCase())
+            ? voice.sentiment.toLowerCase()
+            : 'neutral';
+        li.className = `voice-item ${sentimentClass}`;
+
+        const indicator = document.createElement('span');
+        indicator.className = 'sentiment-indicator';
+
+        const text = document.createElement('p');
+        text.className = 'voice-text';
+        text.textContent = `"${voice.text}"`;  // textContent prevents XSS from AI-sourced content
+
+        const meta = document.createElement('div');
+        meta.className = 'voice-meta';
+        meta.textContent = `Sentiment: ${voice.sentiment}`;
+
+        li.appendChild(indicator);
+        li.appendChild(text);
+        li.appendChild(meta);
         voicesList.appendChild(li);
     });
 }
