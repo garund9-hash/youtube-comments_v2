@@ -56,7 +56,7 @@ A full-stack web application that fetches comments from any YouTube video and pr
 
 4. Start the server:
    ```bash
-   node server.js
+   2
    ```
 
 5. Open your browser and navigate to:
