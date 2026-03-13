@@ -16,9 +16,11 @@ initChartDefaults();
 
 // ─── URL Parsing ──────────────────────────────────────────────────────────────
 
+// Hoisted to module scope so the regex is compiled once, not on every call
+const YOUTUBE_URL_REGEX = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+
 function extractVideoId(url) {
-    const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
-    const match = url.match(regExp);
+    const match = url.match(YOUTUBE_URL_REGEX);
     return (match && match[7].length === 11) ? match[7] : null;
 }
 
@@ -108,12 +110,17 @@ function renderSummary(summary) {
 function renderTopics(topics) {
     const topicsList = document.getElementById('topicsList');
     topicsList.innerHTML = '';
+    // DocumentFragment batches all DOM mutations into a single reflow
+    const fragment = document.createDocumentFragment();
     (topics || []).forEach(topic => {
         const li = document.createElement('li');
         li.textContent = topic;
-        topicsList.appendChild(li);
+        fragment.appendChild(li);
     });
+    topicsList.appendChild(fragment);
 }
+
+const ALLOWED_SENTIMENTS = ['positive', 'neutral', 'negative'];
 
 function renderVoices(voices) {
     const voicesList = document.getElementById('voicesList');
@@ -124,12 +131,13 @@ function renderVoices(voices) {
         return;
     }
 
+    // DocumentFragment batches all DOM mutations into a single reflow
+    const fragment = document.createDocumentFragment();
     voices.forEach(voice => {
         const li = document.createElement('li');
-        // Whitelist sentiment class to prevent class injection
-        const sentimentClass = ['positive', 'neutral', 'negative'].includes(voice.sentiment.toLowerCase())
-            ? voice.sentiment.toLowerCase()
-            : 'neutral';
+        // Compute once — used for both class whitelist check and class assignment
+        const sentimentLower = voice.sentiment.toLowerCase();
+        const sentimentClass = ALLOWED_SENTIMENTS.includes(sentimentLower) ? sentimentLower : 'neutral';
         li.className = `voice-item ${sentimentClass}`;
 
         const indicator = document.createElement('span');
@@ -146,8 +154,9 @@ function renderVoices(voices) {
         li.appendChild(indicator);
         li.appendChild(text);
         li.appendChild(meta);
-        voicesList.appendChild(li);
+        fragment.appendChild(li);
     });
+    voicesList.appendChild(fragment);
 }
 
 function displayResults(analysis) {
@@ -183,30 +192,29 @@ function buildChartDataset(sentimentData, colors) {
     };
 }
 
-function buildChartOptions() {
-    return {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '75%',
-        layout: { padding: 10 },
-        plugins: {
-            legend: {
-                position: 'bottom',
-                labels: {
-                    usePointStyle: true,
-                    padding: 20,
-                    font: { size: 13, weight: 500 },
-                },
+// Static chart options hoisted to module scope — allocated once, not on every render
+const CHART_OPTIONS = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '75%',
+    layout: { padding: 10 },
+    plugins: {
+        legend: {
+            position: 'bottom',
+            labels: {
+                usePointStyle: true,
+                padding: 20,
+                font: { size: 13, weight: 500 },
             },
         },
-        animation: {
-            animateScale: true,
-            animateRotate: true,
-            duration: 1200,
-            easing: 'easeOutQuart',
-        },
-    };
-}
+    },
+    animation: {
+        animateScale: true,
+        animateRotate: true,
+        duration: 1200,
+        easing: 'easeOutQuart',
+    },
+};
 
 function renderChart(sentimentData) {
     const ctx = document.getElementById('sentimentChart').getContext('2d');
@@ -223,7 +231,7 @@ function renderChart(sentimentData) {
             labels: ['Positive', 'Neutral', 'Negative'],
             datasets: [buildChartDataset(sentimentData, colors)],
         },
-        options: buildChartOptions(),
+        options: CHART_OPTIONS,
     });
 }
 

@@ -23,11 +23,15 @@ function createCommentService(youtubeClient) {
   return {
     /**
      * Fetches the top 100 relevant comments for a video.
+     * Times out after 8 seconds to prevent hanging connections.
      *
      * @param {string} videoId
      * @returns {Promise<string[]>} Array of comment text strings
      */
     async fetchComments(videoId) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
       let ytResponse;
       try {
         ytResponse = await youtubeClient.commentThreads.list({
@@ -35,12 +39,15 @@ function createCommentService(youtubeClient) {
           videoId,
           maxResults: 100,
           order: 'relevance',
+          signal: controller.signal,
         });
       } catch (err) {
         const status = err.response && err.response.status;
         if (status === 403) throw new CommentsDisabledError();
         if (status === 404) throw new VideoNotFoundError();
         throw err;
+      } finally {
+        clearTimeout(timeoutId);
       }
 
       const comments = ytResponse.data.items.map(extractCommentText);

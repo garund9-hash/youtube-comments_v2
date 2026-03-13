@@ -27,6 +27,7 @@ class OpenAIAnalyzer {
       model: this.model,
       messages: [{ role: 'user', content: prompt }],
       response_format: { type: 'json_object' },
+      timeout: 30000,
     });
     return JSON.parse(completion.choices[0].message.content);
   }
